@@ -158,6 +158,10 @@ class SchedulerCommandGenerator
                             'Subnets' => [$settings['subnet']],
                         ],
                     ],
+                    'PlacementStrategy' => [[
+                        'type' => 'binpack',
+                        'field' => 'cpu',
+                    ]],
                     'TaskCount' => 1,
                     'TaskDefinitionArn' => $taskDefinition,
                 ],
@@ -202,7 +206,8 @@ jq --slurpfile desired "$PAYLOAD" '
   .Target.Input = $desired[0].Target.Input |
   .Target.EcsParameters.TaskDefinitionArn = $desired[0].Target.EcsParameters.TaskDefinitionArn |
   .Target.EcsParameters.Group = $desired[0].Target.EcsParameters.Group |
-  .Target.EcsParameters.CapacityProviderStrategy = $desired[0].Target.EcsParameters.CapacityProviderStrategy
+  .Target.EcsParameters.CapacityProviderStrategy = $desired[0].Target.EcsParameters.CapacityProviderStrategy |
+  .Target.EcsParameters.PlacementStrategy = $desired[0].Target.EcsParameters.PlacementStrategy
 ' "$CURRENT" > "$UPDATED"
 SHELL;
         return $header . "\n" . 'aws scheduler update-schedule --cli-input-json "file://$UPDATED" --region '
